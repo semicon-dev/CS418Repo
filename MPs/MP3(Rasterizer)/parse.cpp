@@ -247,6 +247,11 @@ int parseFile(std::string filepath){
             curDS.elementVec = intDataVector ; 
             continue ;
         }
+        // > DEPTH
+        if(curLine.substr(0,5) == "depth"){
+            curDS.depth = true ; 
+            continue ;
+        }
 
         // > DRAWARRAYSTRIANGLES
         if(curLine.substr(0,19) == "drawArraysTriangles"){

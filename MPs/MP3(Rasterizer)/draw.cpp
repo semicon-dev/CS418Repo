@@ -172,12 +172,18 @@ std::vector<vecState> findTMBElements(const dataState & state, std::vector<int> 
 
 
 // > No alpha channel, no color / texture interpolation
-void scanLineBasic(dataState & state, int first, bool elementFlag){
+void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<int> triangle){
 
 
 
         // > sort vectors
-        std::vector<vecState> TMB = findTMB(state, first) ;
+         std::vector<vecState> TMB ; 
+        if(!elementFlag){
+            TMB = findTMB(state, first) ;
+        } else{
+            TMB = findTMBElements(state, triangle) ;
+        }
+       
 
 
         // > Set up line from t to b
@@ -260,115 +266,18 @@ void scanLineBasic(dataState & state, int first, bool elementFlag){
             b_point = p_tb_point ;
 
             }
-  
-
-    
 
     return ;
     }
 
-    // > For elements
-    void scanLineElementsBasic(dataState & state, std::vector<int> triangle){
-
-        std::vector<vecState> TMB = findTMBElements(state, triangle) ;
-        // printf("Curvecs : \n") ; 
-        // printSimpleVecs(TMB, true, false, false) ;
-
-        // > Set up line from t to b
-        // - - - - - - - - - - - - -
-        vecState delta_tb_vec = subVecs(TMB[2], TMB[0], false) ;
-        vecState s_tb_vec = scaleVec(delta_tb_vec, delta_tb_vec.pos[1], true) ; 
-        //printf("s_tb_vec check \n") ; // DEBUG
-        //printSimpleVec(s_tb_vec, true, false, false) ;
-        double e_tb_scalar = std::ceil(TMB[0].pos[1]) - TMB[0].pos[1];
-        vecState o_tb_vec = scaleVec(s_tb_vec, e_tb_scalar, false) ;
-        vecState p_tb_point = addVecs(TMB[0], o_tb_vec, false) ;
-
-        // printf("P vec\n") ; // DEBUG
-        // printSimpleVec(s_tb_vec, true, false, false) ;
-
-        // > Set up line from t to m
-        vecState delta_tm_vec = subVecs(TMB[1], TMB[0], false) ;
-        vecState s_tm_vec = scaleVec(delta_tm_vec, delta_tm_vec.pos[1], true) ;
-        double e_tm_scalar = std::ceil(TMB[0].pos[1]) - TMB[0].pos[1] ;
-        vecState o_tm_vec = scaleVec(s_tm_vec, e_tm_scalar, false) ;
-        vecState p_tm_point = addVecs(TMB[0], o_tm_vec, false) ;
-
-
-        // Set up a and b vectors for in x iteration
-        vecState a_point = p_tm_point ; 
-        vecState b_point = p_tb_point ;
-
-
-
-        while(p_tm_point.pos[1] < TMB[1].pos[1]){ // While p[y] < m[y]
-            if(p_tm_point.pos[0] == p_tb_point.pos[0]){ // > If x values are the same
-                //continue  ; //!!
-            }
-            if(a_point.pos[0] > b_point.pos[0]){ // > Swap
-                a_point = p_tb_point ;
-                b_point = p_tm_point ;
-            }
-
-            DDABasicOverX(state, a_point, b_point) ;
-            // > Update edge points
-            p_tb_point = addVecs(p_tb_point, s_tb_vec, false) ;
-            p_tm_point = addVecs(p_tm_point, s_tm_vec, false) ;
-            
-            // > Update a and b vectors
-            a_point = p_tm_point ; 
-            b_point = p_tb_point ;    
-            
-        }
-
-        // > Set up line from t to m
-        vecState delta_mb_vec = subVecs(TMB[2], TMB[1], false) ;
-        vecState s_mb_vec = scaleVec(delta_mb_vec, delta_mb_vec.pos[1], true) ;
-        double e_mb_scalar = std::ceil(TMB[1].pos[1]) - TMB[1].pos[1] ;
-        vecState o_mb_vec = scaleVec(s_mb_vec, e_mb_scalar, false) ;
-        vecState p_mb_point = addVecs(TMB[1], o_mb_vec, false) ;
-
-        // > Reset a and b points
-        a_point = p_mb_point ; // new, middle to bottom point
-        b_point = p_tb_point ; // old, top to bottom, 
-
-
-
-        while(p_mb_point.pos[1] < TMB[2].pos[1]){ // > While p[y] < b[y]
-            
-            if(p_mb_point.pos[0] == p_tb_point.pos[0]){ // > If x values are the same
-            // continue ;
-            }
-            if(a_point.pos[0] > b_point.pos[0]){ // > Swap based on x values
-                a_point = p_tb_point ;
-                b_point = p_mb_point ;
-            }
-            
-            // > Draw point in X
-            DDABasicOverX(state, a_point, b_point) ;
-            
-            p_tb_point = addVecs(p_tb_point, s_tb_vec, false) ;
-            p_mb_point = addVecs(p_mb_point, s_mb_vec, false) ;
-            
-            a_point = p_mb_point ; 
-            b_point = p_tb_point ;
-
-            }
-  
-
-    
-
-    }
-    
-
 
 // > Main Function - -- 
 int drawArraysTrianglesBasic(int first, int count, dataState & state){
-    
+    std::vector<int> triangle ;
     divByWViewportBasic(state) ;
     for(int i = 0 ; i < (count / 3) ; i ++){
 
-        scanLineBasic(state, first + i * 3, false) ; 
+        scanLineBasic(state, first + i * 3, false, triangle ) ; 
     }
     // scanLineBasic(state, first) ; 
     return 0 ; 
@@ -381,7 +290,7 @@ int drawElementsTrianglesBasic(int count, int offset, dataState & state){
     for(int i = 0 ; i < count / 3 ; i ++ ){
        // printf("Triangle : \n") ; // debugging!!
        // printVectorInt(state.elementVec[offset + i]) ; 
-        scanLineElementsBasic(state, state.elementVec[offset + i]) ; 
+        scanLineBasic(state, 0, true, state.elementVec[offset + i]) ; 
     }
     return  0 ; 
 }

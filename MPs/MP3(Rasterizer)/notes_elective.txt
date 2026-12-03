@@ -10,3 +10,4 @@ Tuesday, December 1st - - -
 
 make build
 make run file=inputfilename.txt
+make run file=./.tests/filename.txt
