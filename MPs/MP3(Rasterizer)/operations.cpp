@@ -83,6 +83,7 @@ void printSimpleVecs(std::vector<vecState> vec, bool pos, bool color, bool tex){
             printVector(vec[i].tex) ;
 
         }
+        printf("----\nEND\n") ; 
     }
 }
 
@@ -109,12 +110,13 @@ void divByWViewportBasic(dataState & state){
         state.posVecW[i][3] = 1 / curW ; 
         for(int j = 0 ; j < state.posVec[i].size() -1 ; j ++){
             state.posVecW[i][j] = state.posVec[i][j] / curW ; 
-        }
+        } // > I believe that this also divides our z coord by w
     }
     // Transform position coords to viewport (x,y) only 
     for(int i = 0 ; i < state.posVec.size() ; i++){
             state.posVecW[i][0] = (state.posVecW[i][0] + 1) * state.wPix / 2 ;
             state.posVecW[i][1] = (state.posVecW[i][1] + 1) * state.hPix / 2 ;
+            // DO NOT MESS UP THE DEPTH BUFFER !!!
     }
 
     // > Multply colors by 255
@@ -128,7 +130,7 @@ void divByWViewportBasic(dataState & state){
 
 
 
-// >> ALL SUPER SIMPLE, NO COMPLEX BULLSHIT GOING ON RIGHT HERE
+
 // > Point operation functions (simple, no hyp, no texture)
 vecState subVecs(vecState p2, vecState p1, bool tex){
     vecState retVec ;
@@ -138,6 +140,9 @@ vecState subVecs(vecState p2, vecState p1, bool tex){
     // > Populate Position
     newPos.push_back(p2.pos[0] - p1.pos[0]) ;
     newPos.push_back(p2.pos[1] - p1.pos[1]) ;
+    // > Must interpolate z and w as well
+    newPos.push_back(p2.pos[2] - p1.pos[2]) ;
+    newPos.push_back(p2.pos[3] - p1.pos[3]) ;
     // > Populate Color
     newCol.push_back(p2.color[0] - p1.color[0]) ;
    
@@ -162,6 +167,9 @@ vecState addVecs(vecState p2, vecState p1, bool tex){
     // > Populate Position
     newPos.push_back(p2.pos[0] + p1.pos[0]) ;
     newPos.push_back(p2.pos[1] + p1.pos[1]) ;
+    // > Must interpolate z and w as well
+    newPos.push_back(p2.pos[2] + p1.pos[2]) ;
+    newPos.push_back(p2.pos[3] + p1.pos[3]) ;
     // > Populate Color
     newCol.push_back(p2.color[0] + p1.color[0]) ;
 
@@ -187,6 +195,9 @@ vecState scaleVec(vecState p1, double scale, bool inv){
     // > Populate Position
     newPos.push_back(p1.pos[0] * scale) ;
     newPos.push_back(p1.pos[1] * scale) ;
+    // > Must also do for z and w 
+    newPos.push_back(p1.pos[2] * scale) ; // !! I think . .. 
+    newPos.push_back(p1.pos[3] * scale) ;
     // > Populate Color
     newCol.push_back(p1.color[0] * scale) ;
 
@@ -195,7 +206,9 @@ vecState scaleVec(vecState p1, double scale, bool inv){
     newCol.push_back(p1.color[2] * scale) ;
     } else{
         newPos.push_back(p1.pos[0] / scale) ;
-    newPos.push_back(p1.pos[1] / scale) ;
+        newPos.push_back(p1.pos[1] / scale) ;
+        newPos.push_back(p1.pos[2] / scale) ;
+        newPos.push_back(p1.pos[3] / scale) ;
     // > Populate Color
     newCol.push_back(p1.color[0] / scale) ;
 
@@ -210,5 +223,3 @@ vecState scaleVec(vecState p1, double scale, bool inv){
 
     return retVec ;
 }
-
-// > My man's got a hear like a rock cast in the sea - - - Saint Louis Blues. Bessie Smith

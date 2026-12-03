@@ -12,10 +12,51 @@
 int debugIt = 0 ;
 // > Helper Drawing Functions
 
+void colorPixelDepthTestDebug(dataState & state, vecState curPt){ // debugging function
+    int x_pix = (int)std::round(curPt.pos[0]) ;
+    int y_pix = (int)std::round(curPt.pos[1]) ;
+    double curDepth = curPt.pos[2] ; // > Check depth buffer
+    
+ if((x_pix < 0) || (y_pix < 0) || (x_pix >= (state.wPix)) || (y_pix >= (state.hPix))){
+        // > Dont draw if out of bounds
+        return ; 
+    }
+        (*state.img)[y_pix][x_pix].red = (int)(255*curDepth) ;
+        (*state.img)[y_pix][x_pix].green = (int)(255*curDepth) ;
+        (*state.img)[y_pix][x_pix].blue = (int)(255*curDepth) ;
+        if(state.colorSize == 4){
+            (*state.img)[(int)curPt.pos[1]][(int)curPt.pos[0]].alpha = (int)curPt.color[3] ;
+        } else{
+            (*state.img)[(int)curPt.pos[1]][(int)curPt.pos[0]].alpha = 255 ;
+        }
+        // printf("Pixel Color : \n") ;
+        // printVector(curPt.color) ;
+
+}
+
 void colorPixelBasic(dataState & state, vecState curPt){
     // > Bounds checking (as noted within the docs)
     int x_pix = (int)std::round(curPt.pos[0]) ;
     int y_pix = (int)std::round(curPt.pos[1]) ;
+
+    // > Depth handling
+    // debugging
+    // colorPixelDepthTestDebug(state, curPt) ; //remove after debugging
+    // return ; // remove after debugging
+    // > End debug section
+    double curDepth = curPt.pos[2] ; // > Check depth buffer
+    // > Check depth buffer :
+    if(state.depth){ // if using depth buffer
+        if(curDepth <= state.depthBuffer[x_pix][y_pix]){ // > If shallower, draw it, edit depth buffer
+            state.depthBuffer[x_pix][y_pix] = curDepth ; // > update depth buffer to have new nearest
+            goto drawColorPixelBasic ;
+
+        } else{
+            return ; 
+        }
+
+    }
+    drawColorPixelBasic: 
     if((x_pix < 0) || (y_pix < 0) || (x_pix >= (state.wPix)) || (y_pix >= (state.hPix))){
         // > Dont draw if out of bounds
         return ; 
@@ -183,6 +224,7 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
         } else{
             TMB = findTMBElements(state, triangle) ;
         }
+        // printSimpleVecs(TMB, true, false, false) ; // debug!!
        
 
 
@@ -276,7 +318,6 @@ int drawArraysTrianglesBasic(int first, int count, dataState & state){
     std::vector<int> triangle ;
     divByWViewportBasic(state) ;
     for(int i = 0 ; i < (count / 3) ; i ++){
-
         scanLineBasic(state, first + i * 3, false, triangle ) ; 
     }
     // scanLineBasic(state, first) ; 

@@ -250,6 +250,15 @@ int parseFile(std::string filepath){
         // > DEPTH
         if(curLine.substr(0,5) == "depth"){
             curDS.depth = true ; 
+            // > CreateUnpopulated depth buffer \forall pixels
+            // > Index DB[col][row]
+            for(int i = 0 ; i < curDS.wPix ; i ++){
+                curDS.depthBuffer.push_back(std::vector<double>()) ; // > need that () for default constructor
+                for(int j = 0 ; j < curDS.hPix ; j++){
+                    curDS.depthBuffer[i].push_back(1) ; // assume everything on far plane
+                    // > Note that z values are provided ( via the course video)
+                }
+            }
             continue ;
         }
 

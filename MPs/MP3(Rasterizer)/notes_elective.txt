@@ -11,3 +11,6 @@ Tuesday, December 1st - - -
 make build
 make run file=inputfilename.txt
 make run file=./.tests/filename.txt
+
+// Dec 3 - - - alright it just doesn't look like I am interpolating depth correctly AT ALL!!!
+// > Its all black or its all white
