@@ -21,4 +21,4 @@ drawArraysTriangles 1 3
 
 
 # Hyperbolic is initially false, which means that we initlaly do not need to worry
-#about perspective correct color and texture interpolation
+# about perspective correct color and texture interpolation

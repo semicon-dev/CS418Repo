@@ -46,6 +46,28 @@ var octCol = {"triangles":
         ]
     }
 
+
+
+var nullGeom = {"triangles":
+        [
+        ]
+    ,"attributes":
+        [ // position
+            [
+            ]      
+            , // color
+            [
+            ]
+            , // Texcoord
+            [
+             
+            ]
+            , // normals
+            [
+             
+            ]
+        ]
+    }
 // > Test Models - - - 
 var tetrahedron =
     {"triangles":
@@ -219,7 +241,8 @@ var oct = {"triangles":
                     colorSet = true
                     obj.attributes[1].push([tempArr[3], tempArr[4], tempArr[5]])
                 } else{
-                    obj.attributes[1].push([0.7, 0.8, 0.9])// > Push this color here
+                   // obj.attributes[1].push([0.7, 0.8, 0.9])// > Push this color here
+                   obj.attributes[1].push([1, 0.8, 0.8])
                 }
             }
         
@@ -330,7 +353,8 @@ var oct = {"triangles":
                     colFlag = true ;
                     tempColors.push([tempArr[3], tempArr[4], tempArr[5]])
                 } else{
-                    tempColors.push([0.7, 0.77, 0.77]) // > Push gray
+                   // tempColors.push([0.7, 0.77, 0.77]) // > Push fun gray
+                    tempColors.push([0.7,0.7,0.7001]) // > Push gray
                 }
                 
                     

@@ -3,12 +3,16 @@ window.globTextureFlag = false ;
 window.globNormalFlag = false ; 
 window.texShaderOn = false ; 
 window.img = new Image() ; // > Declare that this thing exists
+window.geom = false // > God I love this kind off shit in javascript - this should NOT work
 
 function draw(seconds) {
     gl.clearColor(...IlliniBlue) // f(...[1,2,3]) means f(1,2,3)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(program)
-
+    if(geom === false){
+       // console.log("wow")
+        return ;
+    }
     gl.bindVertexArray(geom.vao)
     gl.bindVertexArray
 
@@ -124,8 +128,8 @@ window.addEventListener('load', async (event) => {
     let strLen = imgPath.length ;
 
     // > Check if png or jpeg
-        if(((imgPath.substring(strLen - 4, strLen) == ".png") 
-            || (imgPath.substring(strLen - 5, strLen) == ".jpeg"))){ // && (globTextureFlag === true ? - nope, against assignment specifications
+        if((imgPath.substring(strLen - 4, strLen) == ".png") || (imgPath.substring(strLen - 4, strLen) == ".jpg")
+            || (imgPath.substring(strLen - 5, strLen) == ".jpeg")){ // && (globTextureFlag === true ? - nope, against assignment specifications
         console.log("That is a png or jpeg") // debugging
         img.crossOrigin = 'anonymous' // > Whatever that even means
         img.src = imgPath ; // >take local file as the image URL
@@ -191,10 +195,10 @@ window.addEventListener('load', async (event) => {
     
     // let monkey = await fetch('monkey.json').then(res => res.json())
    //// > We need to figure out how to load a normal object in js, not just monkey
-    let monkey = octCol // > Ok so, the issue looks to be with how the tetrahedron is defined
-    // loading it in is fine, but the nromals don't quire work
-    addNormals(monkey) // test
-    window.geom = setupGeometry(monkey);  
+
+    // let monkey = octCol // > Ok so, the issue looks to be with how the tetrahedron is defined
+    // addNormals(monkey) // test
+    // window.geom = setupGeometry(monkey);  
  
     
     fillScreen()

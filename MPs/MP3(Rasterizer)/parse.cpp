@@ -90,6 +90,45 @@ std::vector< std::vector<double> > parseNumberLine(int coordSize, int stringOffs
     return returnVector ; 
 }
 
+std::vector< std::vector<int> > parseNumberLineInt(int coordSize, int stringOffset, std::string curLine){
+    std::vector< std::vector<int> > returnVector ; 
+    std::vector<int> saveVector ; 
+    std::vector<int> curVector ; 
+    std::string subString ;
+    char curChar ;
+
+    // > Parse data
+    int it = stringOffset ; // > Track how far into string we are
+    bool seen = false ; // > Track number of non space characters we have seen
+    curChar = curLine[it] ; // > 
+    while(curChar != '\0'){
+        curChar = curLine[it] ; it ++ ; 
+        if(curChar == ' '){ // We've reached a space
+            if(curLine[it - 2] == ' '){ continue; } // > If simply stepping through spaces, get next char
+            else{ // > we have reached the end of a number
+                if(!seen){seen = true ; continue ;}
+                saveVector.push_back(std::stoi(subString)) ;
+                subString.clear() ; // > Clear substring 
+                continue ;
+            }   
+        }
+        subString += curChar ;
+    }
+    saveVector.push_back(std::stoi(subString)) ;
+    
+    // > Organize data
+    for(int i = 0 ; i < saveVector.size() ; i ++) {
+        curVector.push_back(saveVector[i]) ;
+        if(((i + 1) % coordSize) == 0 ){
+            returnVector.push_back(curVector) ; 
+            curVector.clear() ; 
+        }
+    }
+
+    return returnVector ; 
+}
+
+
 int parseFile(std::string filepath){
     // Create state variable - - - 
     dataState curDS ; // > Current data state variable
@@ -155,6 +194,7 @@ int parseFile(std::string filepath){
     // - - - - - - - - - - - - - - - - - - -
     // struct vertexAttributes curVXAT ; 
     std::vector<std::vector<double>> dataVector ; // for storing space separated values neatly
+    std::vector<std::vector<int>> intDataVector ; 
     int kMod = 0 ; // > Keyword modifier
     int kMod2 = 0 ; // > Potential other keyword modifier
     // clearVXAT(curVXAT) ; // > Pass by reference
@@ -199,11 +239,19 @@ int parseFile(std::string filepath){
 
         // > ELEMENTS
         if(curLine.substr(0,8) == "elements"){
+            kMod = 3 ; 
+            intDataVector = parseNumberLineInt(kMod, 8, curLine) ;
+
+           // printf("Testing data retrieval  \n") ; 
+           // printVectorNestInt(intDataVector) ; 
+            curDS.elementVec = intDataVector ; 
             continue ;
         }
 
         // > DRAWARRAYSTRIANGLES
         if(curLine.substr(0,19) == "drawArraysTriangles"){
+            // >FIX such that we can actually do more triangles!
+            // > Use parse line into and extract first two  kMod values
             kMod = std::stoi(curLine.substr(20, 21)) ; // Offset
             kMod2 = std::stoi(curLine.substr(22, 23)) ; // Count
             // printf("Breakpoint 1 \n") ; //!!DEBUG
@@ -214,7 +262,15 @@ int parseFile(std::string filepath){
         }
 
         // > DRAWELEMENTSTRIANGLES
-        if(curLine.substr(0,22) == "drawElementsTriangles"){
+        // printf("%s \n and length : %d \n ", curLine.substr(0,22).c_str(), (int)curLine.substr(0,22).length()) ;// debuggin!!
+        if(curLine.substr(0,21) == "drawElementsTriangles"){
+           
+            intDataVector = parseNumberLineInt(2, 21, curLine) ;
+            //printf("Testing data retrieval  \n") ; 
+            // printVectorNestInt(intDataVector) ; 
+            kMod  = intDataVector[0][0] ;
+            kMod2 = intDataVector[0][1] ; 
+            drawElementsTrianglesBasic(kMod, kMod2, curDS) ;
             continue ;
         }
 

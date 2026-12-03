@@ -1,0 +1,12 @@
+Tuesday, December 1st - - -
+> Lets start getting some points on this assignment!
+
+1. Implement Elements
+> This should be easy! eheh
+
+
+// Dec 2
+> how to run lol rofl
+
+make build
+make run file=inputfilename.txt

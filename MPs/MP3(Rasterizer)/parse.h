@@ -26,6 +26,7 @@ class dataState {
     std::vector<std::vector<double>> posVec ; 
     std::vector<std::vector<double>> colorVec ; 
     std::vector<std::vector<double>> texVec ; 
+    std::vector<std::vector<int>> elementVec ; // > Better be ints!!!
 
     // > Set of vectors 
     std::vector<std::vector<double>> posVecW ; 
