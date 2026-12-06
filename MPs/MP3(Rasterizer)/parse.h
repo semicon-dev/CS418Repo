@@ -42,6 +42,7 @@ class dataState {
     bool decals ;
     bool frustum ; // > Clipping
     bool alpha ;
+    bool tex ; 
 
     // > Sizes
     int posSize ; 

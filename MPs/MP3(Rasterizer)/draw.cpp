@@ -3,12 +3,11 @@
 #include "operations.h"
 #include <algorithm>
 #include <cstdlib>
-#include <math.h> // > I believe that this is the correct library
+#include <math.h> 
 #include <vector>
 #include <algorithm>
 
 
-// > Go down moses, Paul Robeson
 int debugIt = 0 ;
 // > Helper Drawing Functions
 
@@ -34,16 +33,24 @@ void colorPixelDepthTestDebug(dataState & state, vecState curPt){ // debugging f
 
 }
 
+vecState sRGBTranslate(vecState curPt) {
+    vecState retPt = curPt; 
+
+    for(int i = 0 ; i < curPt.color.size() ;  i ++ ){
+        if(retPt.color[i] <= 0.0031308){
+            retPt.color[i] = retPt.color[i] * 12.92 ; 
+        } else{
+            retPt.color[i] = 1.055 * pow(retPt.color[i], 1/2.4) - 0.055 ; 
+        }  
+    }
+    return retPt ; 
+}
+
 void colorPixelBasic(dataState & state, vecState curPt){
     // > Bounds checking (as noted within the docs)
     int x_pix = (int)std::round(curPt.pos[0]) ;
     int y_pix = (int)std::round(curPt.pos[1]) ;
 
-    // > Depth handling
-    // debugging
-    // colorPixelDepthTestDebug(state, curPt) ; //remove after debugging
-    // return ; // remove after debugging
-    // > End debug section
     double curDepth = curPt.pos[2] ; // > Check depth buffer
     // > Check depth buffer :
     if(state.depth){ // if using depth buffer
@@ -56,11 +63,34 @@ void colorPixelBasic(dataState & state, vecState curPt){
         }
 
     }
+ 
     drawColorPixelBasic: 
     if((x_pix < 0) || (y_pix < 0) || (x_pix >= (state.wPix)) || (y_pix >= (state.hPix))){
         // > Dont draw if out of bounds
         return ; 
     }
+
+
+     if(state.hyp){
+        for(int i = 0 ; i < curPt.color.size() ; i ++ ){
+            curPt.color[i] = curPt.color[i] / curPt.pos[3] ; //  >divide 
+           // printf(" 1 / w val : %f \n ", curPt.pos[3]) ;
+            //curPt.color[i] = curPt.color[i] ; // > debug
+        }
+
+        if(state.tex){ // Do the tex transform
+            
+        }
+    }
+
+
+     if(state.sRGB){
+        // > Update curPt colors
+        curPt = sRGBTranslate(curPt) ; 
+    }
+
+
+        // > Populate vectors
         (*state.img)[y_pix][x_pix].red = (int)255*curPt.color[0] ;
         (*state.img)[y_pix][x_pix].green = (int)255*curPt.color[1] ;
         (*state.img)[y_pix][x_pix].blue = (int)255*curPt.color[2] ;
@@ -316,6 +346,7 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
 // > Main Function - -- 
 int drawArraysTrianglesBasic(int first, int count, dataState & state){
     std::vector<int> triangle ;
+
     divByWViewportBasic(state) ;
     for(int i = 0 ; i < (count / 3) ; i ++){
         scanLineBasic(state, first + i * 3, false, triangle ) ; 

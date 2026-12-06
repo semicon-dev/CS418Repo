@@ -103,7 +103,7 @@ void divByWViewportBasic(dataState & state){
     // Divide positions by W
     std::vector<double> curVec ;
     double curW ; 
-    state.posVecW = state.posVec ;
+    state.posVecW = state.posVec ; // > to get correct vector size
     for(int i = 0 ; i < state.posVec.size() ; i ++){
         curW = state.posVec[i][3] ; 
         // printf("It : %d \n", i) ; //!!DEBUG
@@ -112,18 +112,41 @@ void divByWViewportBasic(dataState & state){
             state.posVecW[i][j] = state.posVec[i][j] / curW ; 
         } // > I believe that this also divides our z coord by w
     }
+
     // Transform position coords to viewport (x,y) only 
     for(int i = 0 ; i < state.posVec.size() ; i++){
             state.posVecW[i][0] = (state.posVecW[i][0] + 1) * state.wPix / 2 ;
             state.posVecW[i][1] = (state.posVecW[i][1] + 1) * state.hPix / 2 ;
             // DO NOT MESS UP THE DEPTH BUFFER !!!
     }
+    // > if hyperbolic is on, need to div color and tex coords by w. 
+    state.colorVecW = state.colorVec ; 
+    state.texVecW = state.texVec ; 
+    if(state.hyp){
+       
+        for(int i = 0 ; i < state.colorVec.size() ; i  ++ ){
+            curW = state.posVec[i][3] ;
+            for(int j = 0 ; j < state.colorVec[i].size(); j ++){
+            state.colorVecW[i][j] = state.colorVec[i][j] / curW ; 
+            }    
+        }
+        // > Transform tex coords
+        if(state.tex){
+            
+            for(int i = 0 ; i < state.texVec.size() ; i ++){
+                curW = state.posVec[i][3] ;
+                for(int j = 0 ; j < state.texVec[i].size() ; j ++){
+                    state.texVecW[i][j] = state.texVec[i][j] / curW ; 
+                }
+            }
+        }
+    } 
+    
 
-    // > Multply colors by 255
-    if(state.colorSize != 4){
-        // > Create new Color Vector
-        state.colorVecW = state.colorVec ;
-    }
+   //  printf("reached end here \n") ; // Debug
+
+
+
     // printVectorNest(state.colorVecW) ;
     
 }

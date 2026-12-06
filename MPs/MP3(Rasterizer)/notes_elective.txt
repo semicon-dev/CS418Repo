@@ -14,3 +14,16 @@ make run file=./.tests/filename.txt
 
 // Dec 3 - - - alright it just doesn't look like I am interpolating depth correctly AT ALL!!!
 // > Its all black or its all white
+Fixed!
+Dec 3 - completed sRGB 
+
+Dec 3  - - -
+> Do hyp elective and and test with perspective
+> Whether I need to change things in just my div by w or I also need to change my operation functions,
+> I am not actually sure what precisely needs to be done 
+> In the course notes discussing DDA and Breshenham, there is a hyperbolic interpolation
+section of the notes that includes color and textcoords that I believe I may need to use for this
+> I am wondering if I might need to actually rewrite the scanline /  DDA algorithm to account for this
+or if I can simply  use branches and flag checking to account for this - - -
+
+

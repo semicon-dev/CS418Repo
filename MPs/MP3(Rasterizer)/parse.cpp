@@ -10,12 +10,13 @@ dataState::dataState(){
     
     // > Set state
     depth = false ;
-    sRGB = true ;
+    sRGB = false ;
     hyp = false ; // > At least by default, for the first couple
     fsaa = 0 ; 
     cull = false ;
     decals = false ; 
     frustum = false ; 
+    tex = false ; 
     // > Set sizes
     posSize = 0 ; 
     colorSize = 0 ; 
@@ -261,6 +262,15 @@ int parseFile(std::string filepath){
             }
             continue ;
         }
+        // > sRGB
+        if(curLine.substr(0,4) == "sRGB"){
+            curDS.sRGB = true ; 
+            // > Apply gamma pre-divby w rasterization step, not here
+        }
+        // > hyp
+        if(curLine.substr(0,3) == "hyp"){
+            curDS.hyp = true ; 
+        }
 
         // > DRAWARRAYSTRIANGLES
         if(curLine.substr(0,19) == "drawArraysTriangles"){
@@ -287,6 +297,7 @@ int parseFile(std::string filepath){
             drawElementsTrianglesBasic(kMod, kMod2, curDS) ;
             continue ;
         }
+        
 
         // > DRAWARRAYPOINTS
         if(curLine.substr(0,17) == "drawArraysPoints"){
