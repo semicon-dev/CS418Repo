@@ -19,11 +19,13 @@ dataState::dataState(){
     tex = false ; 
     elements  = false ; 
     color4 = false ; 
+    uniform = false ; 
     // > Set sizes
     posSize = 0 ; 
     colorSize = 0 ; 
     texSize = 0 ; 
     ptSize = 0 ; 
+    
 }
 
 void dataState::saveImage(){
@@ -67,6 +69,7 @@ std::vector< std::vector<double> > parseNumberLine(int coordSize, int stringOffs
     while(curChar != '\0'){
         curChar = curLine[it] ; it ++ ; 
         if(curChar == ' '){ // We've reached a space
+            if(curLine[it] == '\0'){break ;} // > Handle single trailing whitespace (not robust, but passable)
             if(curLine[it - 2] == ' '){ continue; } // > If simply stepping through spaces, get next char
             else{ // > we have reached the end of a number
                 if(!seen){seen = true ; continue ;}
@@ -81,15 +84,16 @@ std::vector< std::vector<double> > parseNumberLine(int coordSize, int stringOffs
     saveVector.push_back(std::stod(subString)) ;
     
     // > Organize data
-    for(int i = 0 ; i < saveVector.size() ; i ++) {
+    for(int i = 0 ; i < (int)saveVector.size() ; i ++) {
         curVector.push_back(saveVector[i]) ;
         if(((i + 1) % coordSize) == 0 ){
             returnVector.push_back(curVector) ; 
             curVector.clear() ; 
         }
     }
-    // printVecNest(returnVector) ; // !!DEBUG!!
-
+    
+   // printVecNest(returnVector) ; // !!DEBUG!!
+    
     return returnVector ; 
 }
 
@@ -120,7 +124,7 @@ std::vector< std::vector<int> > parseNumberLineInt(int coordSize, int stringOffs
     saveVector.push_back(std::stoi(subString)) ;
     
     // > Organize data
-    for(int i = 0 ; i < saveVector.size() ; i ++) {
+    for(int i = 0 ; i < (int)saveVector.size() ; i ++) {
         curVector.push_back(saveVector[i]) ;
         if(((i + 1) % coordSize) == 0 ){
             returnVector.push_back(curVector) ; 
@@ -243,6 +247,16 @@ int parseFile(std::string filepath){
         // > POINTSIZE
         if(curLine.substr(0,9) == "pointsize"){
             continue ;
+        }
+        // > UNIFORM MATRIX
+        if(curLine.substr(0,13) == "uniformMatrix"){
+            curDS.uniform = true ; 
+            dataVector = parseNumberLine(4, 13, curLine) ;
+            curDS.uniformMatrix = dataVector ; // > When drawing, multiply points by uniform matrix
+        //     printf("Uniform mat copied\n") ; 
+        //   printVectorNest(curDS.uniformMatrix) ; 
+          
+        //     printf("passed here\n") ; 
         }
 
         // > ELEMENTS

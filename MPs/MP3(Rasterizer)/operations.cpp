@@ -7,7 +7,7 @@
 
 // > Vector Print Helper
 void printVector(std::vector<double> vec){
-    for(int i = 0 ; i < vec.size() ; i ++){
+    for(int i = 0 ; i < (int)vec.size() ; i ++){
         printf("Item : %.17g \n", vec[i] ) ; 
     }
     return ; 
@@ -15,9 +15,9 @@ void printVector(std::vector<double> vec){
 // > Nested Print Helper
 void printVectorNest(std::vector< std::vector<double> > vec){
 
-    for(int i = 0 ; i < (vec.size()) ; i ++){
+    for(int i = 0 ; i < ((int)vec.size()) ; i ++){
         printf("vec ") ; 
-        for(int j = 0 ; j < vec[i].size() ; j++){
+        for(int j = 0 ; j < (int)(vec[i].size()) ; j++){
             printf("%f ", vec[i][j]) ; 
         }
         printf("\n") ; 
@@ -27,7 +27,7 @@ void printVectorNest(std::vector< std::vector<double> > vec){
 
 // Vector int printerse
 void printVectorInt(std::vector<int> vec){
-    for(int i = 0 ; i < vec.size() ; i ++){
+    for(int i = 0 ; i < (int)vec.size() ; i ++){
         printf("Item : %d \n", vec[i] ) ; 
     }
     return ; 
@@ -35,9 +35,9 @@ void printVectorInt(std::vector<int> vec){
 // > Nested Print Helper
 void printVectorNestInt(std::vector< std::vector<int> > vec){
 
-    for(int i = 0 ; i < (vec.size()) ; i ++){
+    for(int i = 0 ; i < ((int)vec.size()) ; i ++){
         printf("vec ") ; 
-        for(int j = 0 ; j < vec[i].size() ; j++){
+        for(int j = 0 ; j < (int)vec[i].size() ; j++){
             printf("%d ", vec[i][j]) ; 
         }
         printf("\n") ; 
@@ -67,7 +67,7 @@ void printSimpleVec(vecState state, bool pos, bool color, bool tex){
 
 // > Print points
 void printSimpleVecs(std::vector<vecState> vec, bool pos, bool color, bool tex){
-    for(int i = 0 ; i < vec.size() ; i++ ){
+    for(int i = 0 ; i < (int)vec.size() ; i++ ){
         printf("Point %d \n", i) ;
         if(pos){
             printf("pos \n") ; 
@@ -103,20 +103,42 @@ void printSimpleVecs(std::vector<vecState> vec, bool pos, bool color, bool tex){
 void divByWViewportBasic(dataState & state){
 
     // Divide positions by W
+
+    // > Check if uniform and transform
+    std::vector<std::vector<double>> txfmPos = state.posVec ;
+    if(state.uniform){
+        std::vector<double> tempPos = state.posVec[0] ; // > Size it correctly, will overwrite data
+        for(int i = 0 ; i  < (int)state.posVec.size() ; i ++){ // > For each position vector
+            // > Rework each posVec
+            // > now, for each entry in the posvec, update to be transformed
+            for(int j = 0 ; j < 4 ; j ++){ // > Loop over every entry in the posvec (doubles)
+                tempPos[j] = state.posVec[i][0]*state.uniformMatrix[0][j] + 
+                state.posVec[i][1]*state.uniformMatrix[1][j] + 
+                state.posVec[i][2]*state.uniformMatrix[2][j] + 
+                state.posVec[i][3]*state.uniformMatrix[3][j] ;
+
+            }
+            
+            txfmPos[i]= tempPos ;
+        }
+     // state.uniform = false ; 
+    }
+
+
     std::vector<double> curVec ;
     double curW ; 
-    state.posVecW = state.posVec ; // > to get correct vector size
-    for(int i = 0 ; i < state.posVec.size() ; i ++){
-        curW = state.posVec[i][3] ; 
+    state.posVecW = txfmPos ; // > to get correct vector size
+    for(int i = 0 ; i < (int)state.posVec.size() ; i ++){
+        curW = txfmPos[i][3] ; 
         // printf("It : %d \n", i) ; //!!DEBUG
         state.posVecW[i][3] = 1 / curW ; 
-        for(int j = 0 ; j < state.posVec[i].size() -1 ; j ++){
-            state.posVecW[i][j] = state.posVec[i][j] / curW ; 
+        for(int j = 0 ; j < (int)state.posVec[i].size() -1 ; j ++){
+            state.posVecW[i][j] = txfmPos[i][j] / curW ; 
         } // > I believe that this also divides our z coord by w
     }
 
     // Transform position coords to viewport (x,y) only 
-    for(int i = 0 ; i < state.posVec.size() ; i++){
+    for(int i = 0 ; i < (int)state.posVec.size() ; i++){
             state.posVecW[i][0] = (state.posVecW[i][0] + 1) * state.wPix / 2 ;
             state.posVecW[i][1] = (state.posVecW[i][1] + 1) * state.hPix / 2 ;
             // DO NOT MESS UP THE DEPTH BUFFER !!!
@@ -126,18 +148,18 @@ void divByWViewportBasic(dataState & state){
     state.texVecW = state.texVec ; 
     if(state.hyp){
        
-        for(int i = 0 ; i < state.colorVec.size() ; i  ++ ){
-            curW = state.posVec[i][3] ;
-            for(int j = 0 ; j < state.colorVec[i].size(); j ++){
-            state.colorVecW[i][j] = state.colorVec[i][j] / curW ; 
+        for(int i = 0 ; i < (int)state.colorVec.size() ; i  ++ ){
+            curW = txfmPos[i][3] ;
+            for(int j = 0 ; j < (int)state.colorVec[i].size(); j ++){
+            state.colorVecW[i][j] = (int)state.colorVec[i][j] / curW ; 
             }    
         }
         // > Transform tex coords
         if(state.tex){
             
-            for(int i = 0 ; i < state.texVec.size() ; i ++){
-                curW = state.posVec[i][3] ;
-                for(int j = 0 ; j < state.texVec[i].size() ; j ++){
+            for(int i = 0 ; i < (int)state.texVec.size() ; i ++){
+                curW = txfmPos[i][3] ;
+                for(int j = 0 ; j < (int)state.texVec[i].size() ; j ++){
                     state.texVecW[i][j] = state.texVec[i][j] / curW ; 
                 }
             }
@@ -290,3 +312,6 @@ vecState scaleVec(vecState p1, double scale, bool inv,  dataState& state){
 
     return retVec ;
 }
+
+// > Uniform matrix - - -
+// > Basically mult all positions by uniform matrix

@@ -26,7 +26,7 @@ class dataState {
     std::vector<std::vector<double>> posVec ; 
     std::vector<std::vector<double>> colorVec ; 
     std::vector<std::vector<double>> texVec ; 
-    
+    std::vector<std::vector<double>> uniformMatrix ; // > For uniform matrix elective
 
     // > Set of vectors 
     std::vector<std::vector<double>> posVecW ; 
@@ -48,6 +48,7 @@ class dataState {
     bool tex ; 
     bool elements ; 
     bool color4 ;
+    bool uniform ; 
 
     // > Sizes
     int posSize ; 

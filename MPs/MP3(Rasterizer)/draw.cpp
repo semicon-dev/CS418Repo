@@ -8,8 +8,6 @@
 #include <algorithm>
 
 
-int debugIt = 0 ;
-// > Helper Drawing Functions
 
 double sRGBUntranslate(double c) {
     double ret ;
@@ -87,7 +85,7 @@ void colorPixelBasic(dataState & state, vecState curPt){
 
 
      if(state.hyp){
-        for(int i = 0 ; i < curPt.color.size() ; i ++ ){
+        for(int i = 0 ; i < (int)curPt.color.size() ; i ++ ){
             curPt.color[i] = curPt.color[i] / curPt.pos[3] ; //  >divide 
            // printf(" 1 / w val : %f \n ", curPt.pos[3]) ;
             //curPt.color[i] = curPt.color[i] ; // > debug
@@ -139,7 +137,7 @@ void colorPixelAlpha(dataState & state, vecState curPt){
 
     // } // > No depth buffer for blending, use blendfunc
  
-    drawColorPixelBasic: 
+   // drawColorPixelBasic: 
     if((x_pix < 0) || (y_pix < 0) || (x_pix >= (state.wPix)) || (y_pix >= (state.hPix))){
         // > Dont draw if out of bounds
         return ; 
@@ -147,7 +145,7 @@ void colorPixelAlpha(dataState & state, vecState curPt){
 
 
      if(state.hyp){ // > Undo hyperbolic transform
-        for(int i = 0 ; i < curPt.color.size() ; i ++ ){
+        for(int i = 0 ; i <  (int)curPt.color.size() ; i ++ ){
             curPt.color[i] = curPt.color[i] / curPt.pos[3] ; //  >divide 
            // printf(" 1 / w val : %f \n ", curPt.pos[3]) ;
             //curPt.color[i] = curPt.color[i] ; // > debug
@@ -453,3 +451,4 @@ int drawElementsTrianglesBasic(int count, int offset, dataState & state){
     }
     return  0 ; 
 }
+
