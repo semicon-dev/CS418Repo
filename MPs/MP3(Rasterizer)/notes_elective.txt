@@ -26,4 +26,33 @@ section of the notes that includes color and textcoords that I believe I may nee
 > I am wondering if I might need to actually rewrite the scanline /  DDA algorithm to account for this
 or if I can simply  use branches and flag checking to account for this - - -
 
+12 / 7 / 26 - - - last minute, unfortunate switch to windows. 
+
+Open the MSYS2 application and type 
+pacman -S mingw-w64-ucrt-x86_64-libpng
+
+To install the correct package
+
+Strange solution given to me by artificial intelligence : Compile within the UCRT64 terminal
+
+mkdir -p outputs build
+g++ -c main.cpp -o build/main.o
+g++ -c libs/uselibpng.cpp -o build/uselibpng.o
+g++ -c parse.cpp -o build/parse.o
+g++ -c draw.cpp -o build/draw.o
+g++ -c operations.cpp -o build/operations.o
+g++ build/*.o -o outputs/run.exe -lpng -lz
+
+not preferrable to 
+g++ -o ./outputs/run.out main.cpp ./libs/uselibpng.cpp parse.cpp draw.cpp operations.cpp -lpng -lz
+
+Ok, looks like the best bet for running on windows is using the git bash integrated vscode terminal (for a familiar env) 
+(I can change from powershell in the upper right hand corner of the terminal bar after ctrl+ shift + ~) 
+then run the compWin.bash as it uses g++ and not clang++ ( as I do not have clang++ on windows)
+git bash $ bash compWin.bash
+$ ./outputs/run.out ./.tests/rast-perspective.txt
+
+// , ok I think I have make with 
+mingw32-make --version
+mingw32-make build
 

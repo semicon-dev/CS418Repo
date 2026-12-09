@@ -190,7 +190,7 @@ std::vector<vecState> findTMB(const dataState & state, int offset){
 }
 
 std::vector<vecState> findTMBElements(const dataState & state, std::vector<int> triangle){
-
+    // > TMB for top, middle bottom
     // printf("Entered findTBM with offset: %d \n", offset) ; // > DEBUG
     // printf(" FIND TMB ENTERED \n") ; // > DEBUG
 
