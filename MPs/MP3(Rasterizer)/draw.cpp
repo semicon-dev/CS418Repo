@@ -11,32 +11,46 @@
 int debugIt = 0 ;
 // > Helper Drawing Functions
 
-void colorPixelDepthTestDebug(dataState & state, vecState curPt){ // debugging function
-    int x_pix = (int)std::round(curPt.pos[0]) ;
-    int y_pix = (int)std::round(curPt.pos[1]) ;
-    double curDepth = curPt.pos[2] ; // > Check depth buffer
-    
- if((x_pix < 0) || (y_pix < 0) || (x_pix >= (state.wPix)) || (y_pix >= (state.hPix))){
-        // > Dont draw if out of bounds
-        return ; 
+double sRGBUntranslate(double c) {
+    double ret ;
+    if(c <= 0.04045){
+        ret = c / 12.92 ;
+    } else{
+        ret = pow((c + 0.055) / 1.055, 2.4) ;
     }
-        (*state.img)[y_pix][x_pix].red = (int)(255*curDepth) ;
-        (*state.img)[y_pix][x_pix].green = (int)(255*curDepth) ;
-        (*state.img)[y_pix][x_pix].blue = (int)(255*curDepth) ;
-        if(state.colorSize == 4){
-            (*state.img)[(int)curPt.pos[1]][(int)curPt.pos[0]].alpha = (int)curPt.color[3] ;
-        } else{
-            (*state.img)[(int)curPt.pos[1]][(int)curPt.pos[0]].alpha = 255 ;
-        }
-        // printf("Pixel Color : \n") ;
-        // printVector(curPt.color) ;
+    return ret ;
+}
 
+vecState blendFunc(dataState& state, vecState pt){
+    vecState retPt = pt ; 
+    int x_pix = (int)std::round(pt.pos[0]) ;
+    int y_pix = (int)std::round(pt.pos[1]) ;
+    // > Desination colors
+    double dR = sRGBUntranslate((*state.img)[y_pix][x_pix].red / 255.0); // > Doesn't quite work
+    double dG = sRGBUntranslate((*state.img)[y_pix][x_pix].green / 255.0) ;
+    double dB = sRGBUntranslate((*state.img)[y_pix][x_pix].blue / 255.0) ;
+    double da = (*state.img)[y_pix][x_pix].alpha / 255.0 ;
+    // > Source Colors
+    double sR = pt.color[0] ;
+    double sG = pt.color[1] ;
+    double sB = pt.color[2] ;
+    double sa = pt.color[3] ;
+    // > Reassign colors
+    retPt.color[3] = sa + da*(1- sa) ;
+    retPt.color[0] = sa / retPt.color[3] * sR + (1-sa) * da / retPt.color[3] * dR ; 
+    retPt.color[1] = sa / retPt.color[3] * sG + (1-sa) * da / retPt.color[3] * dG ;  
+    retPt.color[2] = sa / retPt.color[3] * sB + (1-sa) * da / retPt.color[3] * dB ; 
+  
+
+
+
+    return retPt ; 
 }
 
 vecState sRGBTranslate(vecState curPt) {
     vecState retPt = curPt; 
 
-    for(int i = 0 ; i < curPt.color.size() ;  i ++ ){
+    for(int i = 0 ; i < 3 ;  i ++ ){
         if(retPt.color[i] <= 0.0031308){
             retPt.color[i] = retPt.color[i] * 12.92 ; 
         } else{
@@ -45,6 +59,7 @@ vecState sRGBTranslate(vecState curPt) {
     }
     return retPt ; 
 }
+
 
 void colorPixelBasic(dataState & state, vecState curPt){
     // > Bounds checking (as noted within the docs)
@@ -95,9 +110,68 @@ void colorPixelBasic(dataState & state, vecState curPt){
         (*state.img)[y_pix][x_pix].green = (int)255*curPt.color[1] ;
         (*state.img)[y_pix][x_pix].blue = (int)255*curPt.color[2] ;
         if(state.colorSize == 4){
-            (*state.img)[(int)curPt.pos[1]][(int)curPt.pos[0]].alpha = (int)curPt.color[3] ;
+            (*state.img)[y_pix][x_pix].alpha = (int)255*curPt.color[3] ;
         } else{
-            (*state.img)[(int)curPt.pos[1]][(int)curPt.pos[0]].alpha = 255 ;
+            (*state.img)[y_pix][x_pix].alpha = 255 ;
+        }
+        // printf("Pixel Color : \n") ;
+        // printVector(curPt.color) ;
+}
+
+
+
+
+void colorPixelAlpha(dataState & state, vecState curPt){
+    // > Bounds checking (as noted within the docs)
+    int x_pix = (int)std::round(curPt.pos[0]) ;
+    int y_pix = (int)std::round(curPt.pos[1]) ;
+
+    // double curDepth = curPt.pos[2] ; // > Check depth buffer
+    // // > Check depth buffer :
+    // if(state.depth){ // if using depth buffer
+    //     if(curDepth <= state.depthBuffer[x_pix][y_pix]){ // > If shallower, draw it, edit depth buffer
+    //         state.depthBuffer[x_pix][y_pix] = curDepth ; // > update depth buffer to have new nearest
+    //         goto drawColorPixelBasic ;
+
+    //     } else{
+    //         return ; 
+    //     }
+
+    // } // > No depth buffer for blending, use blendfunc
+ 
+    drawColorPixelBasic: 
+    if((x_pix < 0) || (y_pix < 0) || (x_pix >= (state.wPix)) || (y_pix >= (state.hPix))){
+        // > Dont draw if out of bounds
+        return ; 
+    }
+
+
+     if(state.hyp){ // > Undo hyperbolic transform
+        for(int i = 0 ; i < curPt.color.size() ; i ++ ){
+            curPt.color[i] = curPt.color[i] / curPt.pos[3] ; //  >divide 
+           // printf(" 1 / w val : %f \n ", curPt.pos[3]) ;
+            //curPt.color[i] = curPt.color[i] ; // > debug
+        }
+    }
+
+
+    // > BlendColors
+    curPt = blendFunc(state, curPt) ;
+    // > Do sRGBTranslate after blend
+     if(state.sRGB){
+        // > Update curPt colors
+        curPt = sRGBTranslate(curPt) ; 
+    }
+
+
+        // > Populate vectors
+        (*state.img)[y_pix][x_pix].red = (int)255*curPt.color[0] ;
+        (*state.img)[y_pix][x_pix].green = (int)255*curPt.color[1] ;
+        (*state.img)[y_pix][x_pix].blue = (int)255*curPt.color[2] ;
+        if(state.colorSize == 4){
+            (*state.img)[y_pix][x_pix].alpha = (int)255*curPt.color[3] ;
+        } else{
+            (*state.img)[y_pix][x_pix].alpha = 255 ;
         }
         // printf("Pixel Color : \n") ;
         // printVector(curPt.color) ;
@@ -114,22 +188,27 @@ void DDABasicOverX(dataState & state, vecState a_point, vecState b_point){
 
 
     // Find first potential point - - -
-    delta_x_vec = subVecs(b_point, a_point, false) ;
-    s_x_vec = scaleVec(delta_x_vec, delta_x_vec.pos[0], true) ;
+    delta_x_vec = subVecs(b_point, a_point, false, state) ;
+    s_x_vec = scaleVec(delta_x_vec, delta_x_vec.pos[0], true, state) ;
     //printf("s_x_vec check \n") ; // DEBUG
     //printSimpleVec(s_x_vec, true, false, false) ;
     e_x_scalar = std::ceil(a_point.pos[0]) - a_point.pos[0] ;
-    o_x_vec = scaleVec(s_x_vec, e_x_scalar, false) ;
-    p_x_point = addVecs(a_point, o_x_vec, false) ; 
+    o_x_vec = scaleVec(s_x_vec, e_x_scalar, false, state) ;
+    p_x_point = addVecs(a_point, o_x_vec, false, state) ; 
 
 
 
     while(p_x_point.pos[0] < b_point.pos[0]){
-        // Color pixel
-        colorPixelBasic(state, p_x_point) ;
+        // Color 
+        if(!state.color4){ // > Surely this can't be that computationally bad
+            colorPixelBasic(state, p_x_point) ;
+        } else{
+            colorPixelAlpha(state, p_x_point) ; 
+        }
+        
         
         // Update p_x_point vector
-        p_x_point = addVecs(p_x_point, s_x_vec, false) ;
+        p_x_point = addVecs(p_x_point, s_x_vec, false, state) ;
 
     }
 
@@ -260,23 +339,23 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
 
         // > Set up line from t to b
         // - - - - - - - - - - - - -
-        vecState delta_tb_vec = subVecs(TMB[2], TMB[0], false) ;
-        vecState s_tb_vec = scaleVec(delta_tb_vec, delta_tb_vec.pos[1], true) ; 
+        vecState delta_tb_vec = subVecs(TMB[2], TMB[0], false, state) ;
+        vecState s_tb_vec = scaleVec(delta_tb_vec, delta_tb_vec.pos[1], true, state) ; 
         //printf("s_tb_vec check \n") ; // DEBUG
         //printSimpleVec(s_tb_vec, true, false, false) ;
         double e_tb_scalar = std::ceil(TMB[0].pos[1]) - TMB[0].pos[1];
-        vecState o_tb_vec = scaleVec(s_tb_vec, e_tb_scalar, false) ;
-        vecState p_tb_point = addVecs(TMB[0], o_tb_vec, false) ;
+        vecState o_tb_vec = scaleVec(s_tb_vec, e_tb_scalar, false, state) ;
+        vecState p_tb_point = addVecs(TMB[0], o_tb_vec, false, state) ;
 
         // printf("P vec\n") ; // DEBUG
         // printSimpleVec(s_tb_vec, true, false, false) ;
 
         // > Set up line from t to m
-        vecState delta_tm_vec = subVecs(TMB[1], TMB[0], false) ;
-        vecState s_tm_vec = scaleVec(delta_tm_vec, delta_tm_vec.pos[1], true) ;
+        vecState delta_tm_vec = subVecs(TMB[1], TMB[0], false, state) ;
+        vecState s_tm_vec = scaleVec(delta_tm_vec, delta_tm_vec.pos[1], true, state) ;
         double e_tm_scalar = std::ceil(TMB[0].pos[1]) - TMB[0].pos[1] ;
-        vecState o_tm_vec = scaleVec(s_tm_vec, e_tm_scalar, false) ;
-        vecState p_tm_point = addVecs(TMB[0], o_tm_vec, false) ;
+        vecState o_tm_vec = scaleVec(s_tm_vec, e_tm_scalar, false, state) ;
+        vecState p_tm_point = addVecs(TMB[0], o_tm_vec, false, state) ;
 
 
         // Set up a and b vectors for in x iteration
@@ -296,8 +375,8 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
 
             DDABasicOverX(state, a_point, b_point) ;
             // > Update edge points
-            p_tb_point = addVecs(p_tb_point, s_tb_vec, false) ;
-            p_tm_point = addVecs(p_tm_point, s_tm_vec, false) ;
+            p_tb_point = addVecs(p_tb_point, s_tb_vec, false, state) ;
+            p_tm_point = addVecs(p_tm_point, s_tm_vec, false, state) ;
             
             // > Update a and b vectors
             a_point = p_tm_point ; 
@@ -306,11 +385,11 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
         }
 
         // > Set up line from t to m
-        vecState delta_mb_vec = subVecs(TMB[2], TMB[1], false) ;
-        vecState s_mb_vec = scaleVec(delta_mb_vec, delta_mb_vec.pos[1], true) ;
+        vecState delta_mb_vec = subVecs(TMB[2], TMB[1], false, state) ;
+        vecState s_mb_vec = scaleVec(delta_mb_vec, delta_mb_vec.pos[1], true, state) ;
         double e_mb_scalar = std::ceil(TMB[1].pos[1]) - TMB[1].pos[1] ;
-        vecState o_mb_vec = scaleVec(s_mb_vec, e_mb_scalar, false) ;
-        vecState p_mb_point = addVecs(TMB[1], o_mb_vec, false) ;
+        vecState o_mb_vec = scaleVec(s_mb_vec, e_mb_scalar, false, state) ;
+        vecState p_mb_point = addVecs(TMB[1], o_mb_vec, false, state) ;
 
         // > Reset a and b points
         a_point = p_mb_point ; // new, middle to bottom point
@@ -331,8 +410,8 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
             // > Draw point in X
             DDABasicOverX(state, a_point, b_point) ;
             
-            p_tb_point = addVecs(p_tb_point, s_tb_vec, false) ;
-            p_mb_point = addVecs(p_mb_point, s_mb_vec, false) ;
+            p_tb_point = addVecs(p_tb_point, s_tb_vec, false, state) ;
+            p_mb_point = addVecs(p_mb_point, s_mb_vec, false, state) ;
             
             a_point = p_mb_point ; 
             b_point = p_tb_point ;
@@ -346,7 +425,11 @@ void scanLineBasic(dataState & state, int first, bool elementFlag, std::vector<i
 // > Main Function - -- 
 int drawArraysTrianglesBasic(int first, int count, dataState & state){
     std::vector<int> triangle ;
+    // if(state.frustum){
+    //     frustClip(state) ;
 
+    // }
+   
     divByWViewportBasic(state) ;
     for(int i = 0 ; i < (count / 3) ; i ++){
         scanLineBasic(state, first + i * 3, false, triangle ) ; 
@@ -356,13 +439,17 @@ int drawArraysTrianglesBasic(int first, int count, dataState & state){
 }
 
 int drawElementsTrianglesBasic(int count, int offset, dataState & state){
-   // printf("%d  %d - our big boys \n", first, count) ;
+   
+//    if(state.frustum){
+//         frustClip(state) ;
+//    }
+   
    divByWViewportBasic(state) ; 
    // > Ok now I am pretty sure we need to use the elements buffer to index into our positions buffer
     for(int i = 0 ; i < count / 3 ; i ++ ){
        // printf("Triangle : \n") ; // debugging!!
        // printVectorInt(state.elementVec[offset + i]) ; 
-        scanLineBasic(state, 0, true, state.elementVec[offset + i]) ; 
+        scanLineBasic(state, 0, true, state.elementVec[offset/3 + i]) ; 
     }
     return  0 ; 
 }

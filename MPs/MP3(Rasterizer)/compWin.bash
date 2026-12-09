@@ -1,5 +1,5 @@
 echo "Begin Test Compiling . . ." 
-g++ -o ./outputs/run.out main.cpp ./libs/uselibpng.cpp parse.cpp draw.cpp operations.cpp -lpng
+g++ -g -o ./outputs/run.out main.cpp ./libs/uselibpng.cpp parse.cpp draw.cpp operations.cpp -lpng
 echo "Compilation Done"
 # Run with "$ bash comp.bash"
 # Added -lpng flag to compiler. Why? Idk bro

@@ -97,6 +97,8 @@ void printSimpleVecs(std::vector<vecState> vec, bool pos, bool color, bool tex){
 // -------------------------------------------
 // -------------------------------------------
 
+
+
 // > Divide by W helper function
 void divByWViewportBasic(dataState & state){
 
@@ -151,11 +153,38 @@ void divByWViewportBasic(dataState & state){
     
 }
 
+ // > Frustum clipping Function -- I genuinely might abandon this, too architecturally heavy for 2 points
+    void frustClip(dataState & state) {
+
+        std::vector<std::vector<int>> newElem ; // > Create triangles
+        std::vector<std::vector<double>> newPos ; // >Eventually replace pos, 
+        std::vector<std::vector<double>> newCol ; // col, etc, with clipped versions
+
+        
+        // > Loop over all triangles
+        if(state.elements){ // > Distinguish between elements
+            // > IF this is element based
+           
+
+        } else{ // > Array based business
+
+        }
+
+        state.posVec = newPos ; 
+        state.colorVec = newCol ;
+        if(state.elements) 
+        {state.elementVec = newElem ; 
+        }
+        return ; 
+    }
+    // > Abandonned ^^
+
+
 
 
 
 // > Point operation functions (simple, no hyp, no texture)
-vecState subVecs(vecState p2, vecState p1, bool tex){
+vecState subVecs(vecState p2, vecState p1, bool tex, dataState& state){
     vecState retVec ;
     std::vector<double> newPos ; 
     std::vector<double> newCol ; 
@@ -172,6 +201,10 @@ vecState subVecs(vecState p2, vecState p1, bool tex){
     newCol.push_back(p2.color[1] - p1.color[1]) ;
 
     newCol.push_back(p2.color[2] - p1.color[2]) ;
+    if(state.color4){
+        newCol.push_back(p2.color[3] - p1.color[3]) ;
+    }
+    
 
     
 
@@ -182,7 +215,7 @@ vecState subVecs(vecState p2, vecState p1, bool tex){
 }
 
 // > Point operation functions (simple, no hyp, no texture)
-vecState addVecs(vecState p2, vecState p1, bool tex){
+vecState addVecs(vecState p2, vecState p1, bool tex,  dataState& state){
     vecState retVec ;
     std::vector<double> newPos ; 
     std::vector<double> newCol ; 
@@ -200,6 +233,9 @@ vecState addVecs(vecState p2, vecState p1, bool tex){
 
     newCol.push_back(p2.color[2] + p1.color[2]) ;
 
+    if(state.color4){
+        newCol.push_back(p2.color[3] + p1.color[3]) ;
+    }
     
     
 
@@ -209,7 +245,7 @@ vecState addVecs(vecState p2, vecState p1, bool tex){
     return retVec ;
 }
 
-vecState scaleVec(vecState p1, double scale, bool inv){
+vecState scaleVec(vecState p1, double scale, bool inv,  dataState& state){
         vecState retVec ;
     std::vector<double> newPos ; 
     std::vector<double> newCol ; 
@@ -227,6 +263,9 @@ vecState scaleVec(vecState p1, double scale, bool inv){
     newCol.push_back(p1.color[1] * scale) ;
 
     newCol.push_back(p1.color[2] * scale) ;
+    if(state.color4){
+        newCol.push_back(p1.color[3] * scale) ;
+    }
     } else{
         newPos.push_back(p1.pos[0] / scale) ;
         newPos.push_back(p1.pos[1] / scale) ;
@@ -238,6 +277,11 @@ vecState scaleVec(vecState p1, double scale, bool inv){
     newCol.push_back(p1.color[1] / scale) ;
 
     newCol.push_back(p1.color[2] / scale) ;
+
+     if(state.color4){
+        newCol.push_back(p1.color[3] / scale) ;
+    }
+    
     }
     
     

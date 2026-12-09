@@ -56,3 +56,5 @@ $ ./outputs/run.out ./.tests/rast-perspective.txt
 mingw32-make --version
 mingw32-make build
 
+12 / 9 / 26 - - - for frustum
+// > Note that we may actually need to just call draw elements triangles for everything (which I am cool with)

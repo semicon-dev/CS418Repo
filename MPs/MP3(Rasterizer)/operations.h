@@ -31,9 +31,26 @@ void printSimpleVec(vecState vec, bool pos, bool color, bool tex) ;
 
 // > Rasterization process functions (only handles position div by W)
 void divByWViewportBasic(dataState & state) ;
-
+void frustClip(dataState & state) ; 
 // > Point operations
-vecState subVecs(vecState p2, vecState p1, bool tex) ; 
-vecState addVecs(vecState p2, vecState p1, bool tex) ; 
-vecState scaleVec(vecState p1, double scale, bool inv) ; 
+vecState subVecs(vecState p2, vecState p1, bool tex,  dataState& state) ; 
+vecState addVecs(vecState p2, vecState p1, bool tex,  dataState& state) ; 
+vecState scaleVec(vecState p1, double scale, bool inv, dataState& state) ; 
 
+
+class triangle{
+
+    public :
+    // > Members - - -
+    // - - - - - - - -
+
+
+    // > Populate this
+    std::vector<std::vector<int>> vertices ;
+    std::vector<std::vector<double>> posVec ; 
+    std::vector<std::vector<double>> colorVec ; 
+    std::vector<std::vector<double>> texVec ; 
+
+    void populateTriangles() ; 
+    
+};

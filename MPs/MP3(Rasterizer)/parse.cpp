@@ -17,6 +17,8 @@ dataState::dataState(){
     decals = false ; 
     frustum = false ; 
     tex = false ; 
+    elements  = false ; 
+    color4 = false ; 
     // > Set sizes
     posSize = 0 ; 
     colorSize = 0 ; 
@@ -221,6 +223,11 @@ int parseFile(std::string filepath){
             //printf("Entered Color \n") ; //!!DEBUG
             kMod = std::stoi(curLine.substr(6,7)) ;
             curDS.colorSize = kMod ; 
+            if(kMod == 4){
+                curDS.color4 = true ; 
+            } else{
+                curDS.color4 = false ;
+            }
             dataVector = parseNumberLine(kMod, 7, curLine) ;
             //printf("Completed Color\n") ;//!!DEBUG
             curDS.colorVec = dataVector ; 
@@ -241,6 +248,7 @@ int parseFile(std::string filepath){
         // > ELEMENTS
         if(curLine.substr(0,8) == "elements"){
             kMod = 3 ; 
+            curDS.elements = true ; 
             intDataVector = parseNumberLineInt(kMod, 8, curLine) ;
 
            // printf("Testing data retrieval  \n") ; 
@@ -270,6 +278,10 @@ int parseFile(std::string filepath){
         // > hyp
         if(curLine.substr(0,3) == "hyp"){
             curDS.hyp = true ; 
+        }
+        // > Frustum
+        if(curLine.substr(0,7) == "frustum"){
+            curDS.frustum = true ; 
         }
 
         // > DRAWARRAYSTRIANGLES

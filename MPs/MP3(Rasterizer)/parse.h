@@ -33,6 +33,9 @@ class dataState {
     std::vector<std::vector<double>> colorVecW ; // 0 t0 255
     std::vector<std::vector<double>> texVecW ; 
 
+    // > CurTriangle for frustums
+    // std::vector<vecState> curTriangle ; 
+
     // > Modes
     bool depth ; 
     bool sRGB ; 
@@ -43,6 +46,8 @@ class dataState {
     bool frustum ; // > Clipping
     bool alpha ;
     bool tex ; 
+    bool elements ; 
+    bool color4 ;
 
     // > Sizes
     int posSize ; 
@@ -63,7 +68,6 @@ class dataState {
 
 } ;
 
-
 class vecState {
     public :
     // > Set of vectors 
@@ -77,6 +81,9 @@ class vecState {
     vecState() ;
     void populateSimple(int offset, const dataState & state) ;
 };
+
+
+
 
 // > Functions
 
