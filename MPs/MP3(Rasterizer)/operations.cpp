@@ -151,7 +151,7 @@ void divByWViewportBasic(dataState & state){
         for(int i = 0 ; i < (int)state.colorVec.size() ; i  ++ ){
             curW = txfmPos[i][3] ;
             for(int j = 0 ; j < (int)state.colorVec[i].size(); j ++){
-            state.colorVecW[i][j] = (int)state.colorVec[i][j] / curW ; 
+            state.colorVecW[i][j] = state.colorVec[i][j] / curW ; 
             }    
         }
         // > Transform tex coords
